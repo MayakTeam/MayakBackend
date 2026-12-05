@@ -1,21 +1,20 @@
+# src/repositories/users.py
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.models import UserModel
+from src.repositories.base import BaseRepository
 
-class UserRepository():
-    def __init__(self, session: AsyncSession):
-        self.session = session
-        
+
+class UserRepository(BaseRepository[UserModel]):
+    model = UserModel
+
     async def get_by_username(self, username: str) -> UserModel | None:
         return await self.session.scalar(
-            select(UserModel).where(UserModel.username == username)
+            select(self.model).where(self.model.username == username)
         )
-    
-    # Возможно это стоит вынести в функционал абстрактного класса, т.к. это будет повторяться из раза в раз
-    async def create(self, user: UserModel) -> UserModel:
-        self.session.add(user)
-        await self.session.commit()
-        await self.session.refresh(user) # Получаем id
-        return user
-    
+
+    async def list_by_workshop(self, workshop_id: int) -> list[UserModel]:
+        result = await self.session.scalars(
+            select(self.model).where(self.model.default_workshop_id == workshop_id)
+        )
+        return list(result)

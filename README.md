@@ -26,9 +26,9 @@ erDiagram
     STATUSES ||--o{ REPORTS : "имеет"
     REPORTS ||--o{ COMMENTS : "содержит"
     REPORTS ||--o{ CONFIRMATIONS : "подтверждается"
-    REPORTS |o--o{ ATTACHMENTS : "вложение"
-    COMMENTS |o--o{ ATTACHMENTS : "вложение"
-    CONFIRMATIONS |o--o{ ATTACHMENTS : "вложение"
+    REPORTS |o--o{ ATTACHMENTS : "вложение (XOR)"
+    COMMENTS |o--o{ ATTACHMENTS : "вложение (XOR)"
+    CONFIRMATIONS |o--o{ ATTACHMENTS : "вложение (XOR)"
     WORKSHOPS ||--o{ CONFIRMATIONS : "целевой цех"
 
     ROLES {
@@ -93,4 +93,7 @@ erDiagram
         int user_id FK
         datetime created_at
     }
+
+    %% CheckConstraint ck_attachment_exactly_one_parent:
+    %% ровно один из report_id / comment_id / confirmation_id должен быть NOT NULL
 ```

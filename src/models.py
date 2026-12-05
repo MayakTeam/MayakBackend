@@ -2,7 +2,7 @@ from typing import Optional
 from datetime import datetime
 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import CheckConstraint, ForeignKey, func
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, func
 
 from src.database import Base
 
@@ -12,9 +12,16 @@ class RoleModel(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(unique=True)
+    permissions: Mapped[list[str]] = mapped_column(JSON, default=list)  # []
     
-    users: Mapped[list["UserModel"]] = relationship(back_populates="role")  # связь с моделью UserModel
+    def has_permission(self, code: str) -> bool:
+        if "db.all" in self.permissions:
+            return True
+        namespace = code.split(".")[0]
+        return (code in self.permissions) or (f"{namespace}.all" in self.permissions)
     
+    users: Mapped[list["UserModel"]] = relationship(back_populates="role")
+
 
 
 class StatusModel(Base):

@@ -1,8 +1,13 @@
+import datetime
+
 from fastapi import APIRouter, HTTPException
+import jwt
 
 from src.authentication import check_authentication
 from src.api.dependencies import SessionDep
-from src.schemas.users import UserCreateSchema, UserResponseSchema
+from src.config import Settings
+from src.safety import verify_password
+from src.schemas.users import UserCreateSchema, UserResponseSchema, UserLoginSchema
 from src.exceptions import UsernameTakenError
 from src.services.users import UserService
 from src.repositories.users import UserRepository

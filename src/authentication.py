@@ -19,7 +19,6 @@ def check_authentication(creds: HTTPAuthorizationCredentials = Depends(security)
     if settings.debug_apply_any_bearer_tokens:
         return {"user_id": "debug_user"}  # В режиме отладки возвращаем фиктивный user_id
     
-    # TODO реализовать всё что ниже
-    #creds != None, т.к. auto_error=True, если токен не передан, то будет возвращён 4**
-    #user_id = verify_token(creds.credentials)["sub"]
-    pass
+    
+    payload = verify_token(creds.credentials)
+    return payload

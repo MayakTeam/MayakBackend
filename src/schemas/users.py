@@ -18,3 +18,7 @@ class UserResponseSchema(BaseModel):
 
 class GetUserByIdSchema(BaseModel):
     id: int
+
+class UserLoginSchema(BaseModel):
+    username: str
+    password: str
