@@ -1,8 +1,9 @@
+from src.authentication import generate_jwt_token
 from src.models import UserModel
 from src.repositories.users import UserRepository
-from src.schemas.users import UserCreateSchema
-from src.exceptions import UsernameTakenError
-from src.safety import hash_password
+from src.schemas.users import UserCreateSchema, UserTokenSchema
+from src.exceptions import UserNotFoundError, UsernameTakenError
+from src.safety import hash_password, verify_password
 
 
 class UserService:
@@ -21,3 +22,11 @@ class UserService:
             password_hash = hashed,
             role_id = data.role_id
         ))
+    
+    async def get_user_token(self, username: str, password: str) -> str:
+        user = await self.repo.get_by_username(username)
+        if not user or not verify_password(password, user.password_hash):
+            raise UserNotFoundError("Invalid username or password")
+        
+        a = await generate_jwt_token(username=user.username)
+        return UserTokenSchema(access_token=a, token_type="bearer")

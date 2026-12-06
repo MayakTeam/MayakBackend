@@ -1,3 +1,4 @@
+import datetime
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -9,11 +10,12 @@ class Settings(BaseSettings):
     app_name: str = "My API"
     database_url: str
     redis_url: str = "redis://localhost:6379"
+    timezone: datetime.timezone = datetime.timezone.utc
 
     # Private
     jwt_secret: str
     jwt_algorithm: str = "HS256"
-    access_token_ttl_minutes: int = 30
+    user_access_token_ttl_minutes: int = 30
 
 # читает .env + переменные окружения
 settings = Settings()

@@ -22,3 +22,7 @@ class GetUserByIdSchema(BaseModel):
 class UserLoginSchema(BaseModel):
     username: str
     password: str
+    
+class UserTokenSchema(BaseModel):
+    access_token: str
+    token_type: str = "bearer"

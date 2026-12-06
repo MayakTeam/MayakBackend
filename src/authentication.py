@@ -1,7 +1,9 @@
+import jwt
+import datetime
+
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-import jwt
 from src.config import settings
 
 security = HTTPBearer(auto_error=True)
@@ -19,6 +21,13 @@ def check_authentication(creds: HTTPAuthorizationCredentials = Depends(security)
     if settings.debug_apply_any_bearer_tokens:
         return {"user_id": "debug_user"}  # В режиме отладки возвращаем фиктивный user_id
     
-    
     payload = verify_token(creds.credentials)
     return payload
+
+async def generate_jwt_token(username: str):
+    payload = {
+        "sub": username,
+        "exp": datetime.datetime.now(settings.timezone) + datetime.timedelta(minutes=settings.user_access_token_ttl_minutes)
+    }
+    token = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
+    return token
