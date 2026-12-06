@@ -30,3 +30,9 @@ class UserService:
         
         a = await generate_jwt_token(username=user.username)
         return UserTokenSchema(access_token=a, token_type="bearer")
+    
+    async def get_user_by_username(self, username: str) -> UserModel:
+        user = await self.repo.get_by_username(username)
+        if not user:
+            raise UserNotFoundError(f"User with username '{username}' not found")
+        return user
