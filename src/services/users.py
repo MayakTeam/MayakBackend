@@ -23,7 +23,7 @@ class UserService:
             role_id = data.role_id
         ))
     
-    async def get_user_token(self, username: str, password: str) -> str:
+    async def get_user_token(self, username: str, password: str) -> UserTokenSchema:
         user = await self.repo.get_by_username(username)
         if not user or not verify_password(password, user.password_hash):
             raise UserNotFoundError("Invalid username or password")
