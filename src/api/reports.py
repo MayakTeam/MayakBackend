@@ -1,8 +1,11 @@
-from fastapi import APIRouter, Depends
+from typing import Annotated
+from fastapi import APIRouter, Depends, Path
 
 from src.authentication import check_authentication
-from src.api.dependencies import SessionDep
-from src.schemas.reports import ReportCreateSchema
+from src.api.dependencies import SessionDep, UserLoginDep
+from src.repositories.reports import ReportRepository
+from src.schemas.reports import ReportCreateSchema, ReportResponseSchema, ReportQuerySchema
+from src.services.reports import ReportService
 
 # Для взаимодействия с каким-нибудь отчётом нужно быть залогиненым в систему.
 # Будем использовать токен авторизации, который будет передаваться в заголовке запроса.
@@ -10,31 +13,76 @@ from src.schemas.reports import ReportCreateSchema
 reports_router = APIRouter(tags=["Reports"], dependencies=[Depends(check_authentication)])
 
 # Create
-@reports_router.post("/reports")
-async def create_report(report: ReportCreateSchema, session: SessionDep):
+@reports_router.post(
+    "/reports",
+    summary="Create a new report",
+    response_model=ReportResponseSchema,
+    status_code=201)
+async def create_report(report: ReportCreateSchema, user: UserLoginDep, session: SessionDep):
+    user_id = user["user_id"]
     
-    return {"message": "Create report"}
-
+    try:
+        report = await ReportService(ReportRepository(session)).create_report(user_id, report)
+        return report
+    except Exception as e:
+        raise e
 
 # Read
-@reports_router.get("/reports")
-async def get_reports():
-    
-    return {"message": "Get all reports"}
+@reports_router.get(
+    "/reports",
+    summary="Get reports list",
+    response_model=list[ReportResponseSchema],
+    status_code=200)
+async def get_reports(query: ReportQuerySchema, session: SessionDep):
+    try:
+        reports = await ReportService(ReportRepository(session)).get_reports_by_query(query)
+        return reports
+    except Exception as e:
+        return {"error": str(e)}
 
-@reports_router.get("/reports/{report_id}")
-async def get_report(report_id: str):
-    return {"message": f"Get report by ID: {report_id}"}
+@reports_router.get(
+    "/reports/{report_id}",
+    summary="Get report by ID",
+    response_model=ReportResponseSchema,
+    status_code=200)
+async def get_report(
+    report_id: Annotated[int, Path(gt=0, description="The ID of the report to retrieve")],
+    session: SessionDep
+):
+    try:
+        report = await ReportService(ReportRepository(session)).get_report_by_id(report_id)
+        return report
+    except Exception as e:
+        return {"error": str(e)}
 
 
 # Update
-@reports_router.put("/reports/{report_id}")
-async def update_report(report_id: str):
-    return {"message": f"Update report by ID: {report_id}"}
+@reports_router.put(
+    "/reports/{report_id}",
+    summary="Update report by ID",
+    response_model=ReportResponseSchema,
+    status_code=201)
+async def update_report(report_id: Annotated[int, Path(gt=0, description="The ID of the report to update")],
+    report_data: ReportCreateSchema,
+    session: SessionDep
+):
+    try:
+        report = await ReportService(ReportRepository(session)).update_report(report_id, report_data)
+        return report
+    except Exception as e:
+        return {"error": str(e)}
 
 
 # Delete
-@reports_router.delete("/reports/{report_id}")
-async def delete_report(report_id: str, a = """is_admin: bool = Depends(check_authentication)"""): # тут нужно сделать проверку роли
-    return {"message": f"Delete report by ID: {report_id}"}
-
+@reports_router.delete(
+    "/reports/{report_id}",
+    summary="Delete report by ID",
+    status_code=200)
+async def delete_report(
+    report_id: Annotated[int, Path(gt=0, description="The ID of the report to delete")],
+    session: SessionDep):
+    try:
+        await ReportService(ReportRepository(session)).delete_report(report_id)
+        return {"message": f"Report with ID {report_id} deleted successfully."}
+    except Exception as e:
+        return {"error": str(e)}

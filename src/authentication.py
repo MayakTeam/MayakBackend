@@ -24,9 +24,10 @@ def check_authentication(creds: HTTPAuthorizationCredentials = Depends(security)
     payload = verify_token(creds.credentials)
     return payload
 
-async def generate_jwt_token(username: str):
+async def generate_jwt_token(username: str, user_id: int) -> str:
     payload = {
         "sub": username,
+        "user_id": user_id,
         "exp": datetime.datetime.now(settings.timezone) + datetime.timedelta(minutes=settings.user_access_token_ttl_minutes)
     }
     token = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)

@@ -7,3 +7,6 @@ class UsernameTakenError(AppError):
 
 class UserNotFoundError(AppError):
     pass
+
+class ReportNotFoundError(AppError):
+    pass

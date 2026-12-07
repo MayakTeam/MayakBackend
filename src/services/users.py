@@ -28,7 +28,7 @@ class UserService:
         if not user or not verify_password(password, user.password_hash):
             raise UserNotFoundError("Invalid username or password")
         
-        a = await generate_jwt_token(username=user.username)
+        a = await generate_jwt_token(username=user.username, user_id=user.id)
         return UserTokenSchema(access_token=a, token_type="bearer")
     
     async def get_user_by_username(self, username: str) -> UserModel:
