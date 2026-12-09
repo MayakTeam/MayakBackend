@@ -11,4 +11,4 @@ class RoleService:
         if existing:
             return existing
         
-        return await self.repo.create(RoleModel(data.role_name, data.permissions))
+        return await self.repo.create(RoleModel(name=data.role_name, permissions=data.permissions))

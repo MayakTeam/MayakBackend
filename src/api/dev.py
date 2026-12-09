@@ -26,12 +26,12 @@ async def init_db():
 async def init_db_roles(session: SessionDep):
     service = RoleService(RoleRepository(session))
     roles = (
-        ("admin", ["stats.all", "reports.all", "db.all", ]),
+        ("admin", ["stats.all", "reports.all", "db.all"]),
         ("analyst", ["stats.all", "reports.read"]),
         ("worker_station", ["reports.create", "reports.read", "reports.update"])     
     )
     
     return [
-        await service.create_role(RoleCreateSchema(name, rights))
+        await service.create_role(RoleCreateSchema(role_name=name, permissions=rights))
         for name, rights in roles
     ]
