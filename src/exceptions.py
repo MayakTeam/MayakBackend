@@ -10,3 +10,9 @@ class UserNotFoundError(AppError):
 
 class ReportNotFoundError(AppError):
     pass
+
+class CommentNotFoundError(AppError):
+    pass
+
+class ForbiddenError(AppError):
+    pass
