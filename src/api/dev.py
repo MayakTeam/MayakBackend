@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from src.database import Base, engine
+from src.database import Base, engine, get_session
 from src import models
 from src.repositories.roles import RoleRepository
 from src.services.roles import RoleService
@@ -35,3 +35,23 @@ async def init_db_roles(session: SessionDep):
         await service.create_role(RoleCreateSchema(role_name=name, permissions=rights))
         for name, rights in roles
     ]
+
+@developer_router.post("/init_db_statuses", status_code=201, summary="Initialize the statuses of reports")
+async def init_db_statuses(session: SessionDep):
+    statuses = (
+        "Draft",
+        "Submitted",
+        "InReview",
+        "NeedsRevision",
+        "PartiallyConfirmed",
+        "Confirmed",
+        "Rejected",
+        "Cancelled",
+        "Archived",
+    )
+    for item_name in statuses:
+        session.add(models.StatusModel(name=item_name))
+    await session.commit()
+    
+    return {"message": "Statuses initialized successfully."}
+    
