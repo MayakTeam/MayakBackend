@@ -77,6 +77,7 @@ services:
     volumes:
       - ./logstash/pipeline:/usr/share/logstash/pipeline:ro
       - ./logstash/jdbc:/usr/share/logstash/jdbc:ro
+      - logstash_data:/usr/share/logstash/data
     depends_on:
       db:
         condition: service_healthy
