@@ -65,7 +65,7 @@ services:
       # Перебиваем localhost из .env — внутри compose хост называется db
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@db:5432/mydb
       JWT_SECRET: dev-secret-do-not-use-in-prod
-      DEV_ROUTES_ENABLED: false
+      DEV_ROUTES_ENABLED: true
       # Добавляем адрес Elasticsearch для приложения (если оно его использует)
       ELASTICSEARCH_URL: http://elasticsearch:9200
     ports:
