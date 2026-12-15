@@ -41,6 +41,18 @@ async def get_reports(query: ReportQuerySchema, session: SessionDep):
         return {"error": str(e)}
 
 @reports_router.get(
+    "/reports/search",
+    summary="Search reports by query with Elastic",
+    response_model=ReportResponseSchema,
+    status_code=200
+)
+async def get_report(
+    session: SessionDep
+):
+    raise NotImplementedError
+
+
+@reports_router.get(
     "/reports/{report_id}",
     summary="Get report by ID",
     response_model=ReportResponseSchema,
