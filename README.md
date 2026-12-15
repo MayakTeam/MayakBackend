@@ -13,6 +13,12 @@
 - Подключение к БД по пути, указанным в config.py
 - Сделать полноценного тестового юзера для debug_token режима
 
+## Как запустить
+`docker buildx bake app`
+`docker-compose up -d`
+
+
+
 ## ERD
 
 ```mermaid
