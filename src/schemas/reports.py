@@ -1,5 +1,5 @@
 from datetime import datetime
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class ReportResponseSchema(BaseModel):
@@ -17,10 +17,17 @@ class ReportCreateSchema(BaseModel):
     description: str | None
     status_id: int
 
+
 class ReportUpdateSchema(BaseModel):
     title: str | None
     description: str | None
     status_id: int | None
 
+
 class ReportQuerySchema(BaseModel):
     max_results: int = 10
+
+
+class ReportSearchQuerySchema(BaseModel):   # ← новый
+    q: str = Field(min_length=1, max_length=500, description="Поисковый запрос")
+    limit: int = Field(default=20, ge=1, le=100)

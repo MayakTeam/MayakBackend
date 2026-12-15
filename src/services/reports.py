@@ -1,6 +1,8 @@
 from src.exceptions import ReportNotFoundError
+from src.models import ReportModel
 from src.repositories.reports import ReportRepository
 from src.schemas.reports import ReportCreateSchema, ReportQuerySchema, ReportUpdateSchema
+from src.elastic import search_report_ids
 
 
 class ReportService:
@@ -30,3 +32,13 @@ class ReportService:
         if report is None:
             raise ReportNotFoundError(f"Report with ID {report_id} not found")
         return report
+
+    async def search_reports(self, query: str, limit: int = 20) -> list[ReportModel]:  # ← новый
+        report_ids = await search_report_ids(query, limit)
+        if not report_ids:
+            return []
+
+        reports = await self.repository.get_by_ids(report_ids)
+        reports_by_id = {report.id: report for report in reports}
+        # сохраняем порядок релевантности из Elasticsearch
+        return [reports_by_id[rid] for rid in report_ids if rid in reports_by_id]

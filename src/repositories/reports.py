@@ -27,6 +27,14 @@ class ReportRepository(BaseRepository[ReportModel]):
         )
         return list(result)
     
+    async def get_by_ids(self, report_ids: list[int]) -> list[ReportModel]:
+        if not report_ids:
+            return []
+        result = await self.session.scalars(
+            select(self.model).where(self.model.id.in_(report_ids))
+        )
+        return list(result)
+    
     async def update_report(self, report_id: int, report_data: ReportUpdateSchema) -> ReportModel:
         report = await self.get_by_id(report_id)
         if not report:

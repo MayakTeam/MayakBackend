@@ -1,10 +1,10 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Query
 
 from src.authentication import check_authentication
 from src.api.dependencies import SessionDep, UserLoginDep
 from src.repositories.reports import ReportRepository
-from src.schemas.reports import ReportCreateSchema, ReportResponseSchema, ReportQuerySchema
+from src.schemas.reports import ReportCreateSchema, ReportResponseSchema, ReportQuerySchema, ReportSearchQuerySchema
 from src.services.reports import ReportService
 
 # Для взаимодействия с каким-нибудь отчётом нужно быть залогиненым в систему.
@@ -43,13 +43,16 @@ async def get_reports(query: ReportQuerySchema, session: SessionDep):
 @reports_router.get(
     "/reports/search",
     summary="Search reports by query with Elastic",
-    response_model=ReportResponseSchema,
-    status_code=200
+    response_model=list[ReportResponseSchema],
+    status_code=200,
 )
-async def get_report(
-    session: SessionDep
+async def search_reports(
+    query: Annotated[ReportSearchQuerySchema, Query()],
+    session: SessionDep,
 ):
-    raise NotImplementedError
+    return await ReportService(ReportRepository(session)).search_reports(
+        query.q, query.limit
+    )
 
 
 @reports_router.get(

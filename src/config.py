@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     app_name: str = "My API"
     database_url: str
     redis_url: str = "redis://localhost:6379"
+    elasticsearch_url: str = "http://localhost:9200"
     timezone: datetime.timezone = datetime.timezone.utc
 
     # Private
