@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, HTTPException, Path, Query
 from elasticsearch import ApiError, TransportError
 
 from src.authentication import check_authentication
@@ -37,11 +37,10 @@ async def create_report(report: ReportCreateSchema, user: UserLoginDep, session:
 )
 async def get_reports(
     session: SessionDep,
-    max_results: int = Query(default=10, ge=1, le=100),
+    max_results: int = Query(10, ge=1, le=100),
 ):
-    return await ReportService(ReportRepository(session)).get_reports_by_query(
-        ReportQuerySchema(max_results=max_results)
-    )
+    query = ReportQuerySchema(max_results=max_results)
+    return await ReportService(ReportRepository(session)).get_reports_by_query(query)
 
 @reports_router.get(
     "/reports/search",
