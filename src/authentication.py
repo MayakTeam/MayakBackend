@@ -19,16 +19,21 @@ def verify_token(token: str):
 
 def check_authentication(creds: HTTPAuthorizationCredentials = Depends(security)):
     if settings.debug_apply_any_bearer_tokens:
-        return {"user_id": "debug_user"}  # В режиме отладки возвращаем фиктивный user_id
+        # ВАЖНО: user с id=1 должен существовать в БД,
+        # иначе /users/current и проверка прав упадут
+        # В режиме отладки возвращаем фиктивный user_id
+        return {"sub": "admin", "user_id": 1, "role_id": 1}  
     
     payload = verify_token(creds.credentials)
     return payload
 
-async def generate_jwt_token(username: str, user_id: int) -> str:
+async def generate_jwt_token(username: str, user_id: int, role_id: int) -> str:
+    now = datetime.datetime.now(settings.timezone)
     payload = {
         "sub": username,
         "user_id": user_id,
-        "exp": datetime.datetime.now(settings.timezone) + datetime.timedelta(minutes=settings.user_access_token_ttl_minutes)
+        "role_id": role_id,
+        "iat": now,
+        "exp": now + datetime.timedelta(minutes=settings.user_access_token_ttl_minutes),
     }
-    token = jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
-    return token
+    return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)

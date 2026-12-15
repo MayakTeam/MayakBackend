@@ -13,15 +13,15 @@ class ReportResponseSchema(BaseModel):
 
 
 class ReportCreateSchema(BaseModel):
-    title: str
-    description: str | None
+    title: str = Field(min_length=1, max_length=500)
+    description: str = Field(min_length=1)
     status_id: int
 
 
 class ReportUpdateSchema(BaseModel):
-    title: str | None
-    description: str | None
-    status_id: int | None
+    title: str = Field(min_length=1, max_length=500)
+    description: str | None = None
+    status_id: int | None = None
 
 
 class ReportQuerySchema(BaseModel):

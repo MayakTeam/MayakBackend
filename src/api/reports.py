@@ -1,10 +1,11 @@
 from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Query
+from elasticsearch import ApiError, TransportError
 
 from src.authentication import check_authentication
 from src.api.dependencies import SessionDep, UserLoginDep
 from src.repositories.reports import ReportRepository
-from src.schemas.reports import ReportCreateSchema, ReportResponseSchema, ReportQuerySchema, ReportSearchQuerySchema
+from src.schemas.reports import ReportCreateSchema, ReportResponseSchema, ReportQuerySchema, ReportSearchQuerySchema, ReportUpdateSchema
 from src.services.reports import ReportService
 
 # Для взаимодействия с каким-нибудь отчётом нужно быть залогиненым в систему.
@@ -32,13 +33,15 @@ async def create_report(report: ReportCreateSchema, user: UserLoginDep, session:
     "/reports",
     summary="Get reports list",
     response_model=list[ReportResponseSchema],
-    status_code=200)
-async def get_reports(query: ReportQuerySchema, session: SessionDep):
-    try:
-        reports = await ReportService(ReportRepository(session)).get_reports_by_query(query)
-        return reports
-    except Exception as e:
-        return {"error": str(e)}
+    status_code=200,
+)
+async def get_reports(
+    session: SessionDep,
+    max_results: int = Query(default=10, ge=1, le=100),
+):
+    return await ReportService(ReportRepository(session)).get_reports_by_query(
+        ReportQuerySchema(max_results=max_results)
+    )
 
 @reports_router.get(
     "/reports/search",
@@ -50,9 +53,12 @@ async def search_reports(
     query: Annotated[ReportSearchQuerySchema, Query()],
     session: SessionDep,
 ):
-    return await ReportService(ReportRepository(session)).search_reports(
-        query.q, query.limit
-    )
+    try:
+        return await ReportService(ReportRepository(session)).search_reports(
+            query.q, query.limit
+        )
+    except (ApiError, TransportError) as e:
+        raise HTTPException(status_code=503, detail=f"Search unavailable: {e}")
 
 
 @reports_router.get(
@@ -78,7 +84,7 @@ async def get_report(
     response_model=ReportResponseSchema,
     status_code=201)
 async def update_report(report_id: Annotated[int, Path(gt=0, description="The ID of the report to update")],
-    report_data: ReportCreateSchema,
+    report_data: ReportUpdateSchema,
     session: SessionDep
 ):
     try:
