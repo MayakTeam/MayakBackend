@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.git
+.gitignore
+.venv/
+venv/
+.idea/
+.vscode/
+tests/
+example.py
+README.md
+Dockerfile
+.dockerignore
+*.log
